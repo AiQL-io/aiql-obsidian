@@ -6,10 +6,11 @@ import { ApiError, type Request } from "../src/api";
 import { codeOf, excluded, giveUp, newTry, pageOf, swap } from "../src/link";
 
 const HOUR = 60 * 60_000;
+const base64 = (bytes: ArrayBuffer) => Buffer.from(bytes).toString("base64");
 
 test("the page is told the vault and its folders after the #, and only a digest of the secret", async () => {
-  const one = newTry(0);
-  const page = new URL(await pageOf("https://platform.aiql.io/", one, "My vault & co", ["Work", "C++ notes"]));
+  const one = newTry(0, base64);
+  const page = new URL(await pageOf("https://platform.aiql.io/", one, "My vault & co", ["Work", "C++ notes"], base64));
   const asked = new URLSearchParams(page.hash.slice(1));
 
   assert.equal(page.origin + page.pathname + page.search, "https://platform.aiql.io/link/obsidian");
@@ -19,11 +20,11 @@ test("the page is told the vault and its folders after the #, and only a digest 
   assert.deepEqual(asked.getAll("folder"), ["Work", "C++ notes"]);
   assert.ok(!page.href.includes(one.verifier));
   assert.ok(one.verifier.length >= 43 && one.verifier.length <= 128);
-  assert.notEqual(newTry(0).verifier, one.verifier);
+  assert.notEqual(newTry(0, base64).verifier, one.verifier);
 });
 
 test("only this try's answer is taken", () => {
-  const one = newTry(0);
+  const one = newTry(0, base64);
 
   assert.deepEqual(codeOf({ state: one.state, code: "c" }, one, 1000), { code: "c" });
   for (const [params, kept, now] of [
@@ -46,7 +47,7 @@ test("the code and the secret become a key, which is given up on disconnecting",
 
       return { status, headers: {}, text: JSON.stringify(body) };
     };
-  const one = newTry(0);
+  const one = newTry(0, base64);
   const linked = { secret: "aiql_sk_x", api_key: "key_1", workspace: "w", connection: "conn_1", name: "My vault", settings: { exclude: ["Journal", 3] } };
 
   assert.deepEqual(await swap(answering(201, linked), "https://api.aiql.io/v2/", "c", one), linked);

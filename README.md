@@ -15,7 +15,7 @@ What you wrote explicitly is understood as you wrote it:
 
 ## Connect
 
-1. Turn the plugin on, open its settings and press **Connect to AiQL**. Your browser opens.
+1. Turn the plugin on, open its settings and press **Connect**. Your browser opens.
 2. Sign in, choose a workspace and the folders to send, and press **Connect**.
 3. Obsidian opens again and starts sending. After that, changes go a few seconds after you stop typing.
 
@@ -51,10 +51,6 @@ the vault copies it.
 
 ## Development
 
-`npm ci`, then `npm test` and `npm run build`, which writes `main.js`. To try it, copy `main.js` and `manifest.json` to
-`<vault>/.obsidian/plugins/aiql/`.
-
-To release: set the same version in `manifest.json`, `package.json` and `versions.json`, and push a tag of that version
-(`1.0.1`, without a `v`). GitHub Actions tests it, builds it and publishes the release.
+See [CONTRIBUTING.md](CONTRIBUTING.md). The plugin needs Obsidian 1.13 or later; older ones get version 1.0.0.
 
 [MIT licence](LICENSE)
