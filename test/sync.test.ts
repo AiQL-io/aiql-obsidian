@@ -10,8 +10,11 @@ const files = { "a.md": "One [[b]]", "b.md": "Two", "c.md": "---\naiql: false\n-
 function setup(of: Record<string, string> = files, collector = new MemoryCollector(), options = OPTIONS) {
   const vault = new MemoryVault(of);
   const clock = new TestClock();
+  const sync = new Sync(vault, collector, options, clock);
 
-  return { vault, collector, clock, sync: new Sync(vault, collector, options, clock) };
+  clock.busy = () => sync["running"];
+
+  return { vault, collector, clock, sync };
 }
 
 const until = (sync: Sync) => (sync.status.state === "waiting" ? sync.status.until : null);

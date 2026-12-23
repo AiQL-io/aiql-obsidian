@@ -115,6 +115,8 @@ export class MemoryCollector implements Api {
 
 /** Time that passes only when told to. */
 export class TestClock implements Clock {
+  /** Whether what a timer started is still going on */
+  busy: () => boolean = () => false;
   private time = 0;
   private timers: { at: number; run: () => void }[] = [];
 
@@ -143,7 +145,8 @@ export class TestClock implements Clock {
       this.time = next.at;
       next.run();
       // What it started runs to its end
-      for (let n = 0; n < 50; n += 1) await new Promise((done) => setImmediate(done));
+      do await new Promise((done) => setImmediate(done));
+      while (this.busy());
     }
     this.time = until;
   }
