@@ -1,6 +1,6 @@
 # AiQL for Obsidian
 
-Sends your notes to an [AiQL](https://aiql.io) workspace as you write, so you can ask questions across them, together
+Sends your notes to an [AiQL](https://aiql.tech) workspace as you write, so you can ask questions across them, together
 with the other sources connected there. It reads your notes and never changes them.
 
 What you wrote explicitly is understood as you wrote it:
@@ -23,14 +23,14 @@ Nothing is sent before you connect.
 
 ## What you should know first
 
-- **An AiQL account is required.** AiQL is a commercial service, and using it may need a paid plan.
+- **An [AiQL](https://aiql.tech) account is required.** AiQL is a commercial service, and using it may need a paid plan. Learn more at [aiql.tech](https://aiql.tech).
 - **Network use.** The plugin talks to two AiQL addresses and no others, unless you change them under **Advanced**:
   - `https://api.aiql.io` receives your notes, and lists what it already has so that only changes are sent.
   - `https://platform.aiql.io` is the page your browser opens to connect.
 - **What is sent.** For each note: its name, path, time of change, properties, aliases, tags, links and text. Attachments
   and canvases are not sent.
 - **Who can see it.** Everyone in the AiQL workspace you choose. Give a personal vault a workspace of its own.
-- **No telemetry** is collected by the plugin. How AiQL handles what it receives: [privacy policy](https://aiql.io/privacy).
+- **No telemetry** is collected by the plugin. How AiQL handles what it receives: [privacy policy](https://aiql.tech/privacy).
 
 ## Choosing what is sent
 
