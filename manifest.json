@@ -1,8 +1,8 @@
 {
   "id": "aiql",
   "name": "AiQL",
-  "version": "1.0.0",
-  "minAppVersion": "1.5.0",
+  "version": "1.0.1",
+  "minAppVersion": "1.13.0",
   "description": "Sends your notes to AiQL as you write, so you can ask questions across them. Types, properties, tags and links are understood as you wrote them.",
   "author": "AiQL",
   "authorUrl": "https://aiql.io",

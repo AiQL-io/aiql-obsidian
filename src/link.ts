@@ -14,17 +14,20 @@ export type Linked = { secret: string; api_key: string; workspace: string; conne
 /** The page and its code are good for ten minutes; signing up on the way may take longer. */
 const TRY_MS = 60 * 60_000;
 
-const base64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const random = (bytes: number) => base64url(crypto.getRandomValues(new Uint8Array(bytes)));
+/** Obsidian's `arrayBufferToBase64`, given so that this file runs without Obsidian. */
+export type Base64 = (bytes: ArrayBuffer) => string;
 
-export function newTry(now: number): Try {
-  return { verifier: random(48), state: random(24), at: now };
+const urlSafe = (base64: string) => base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const random = (bytes: number, base64: Base64) => urlSafe(base64(crypto.getRandomValues(new Uint8Array(bytes)).buffer));
+
+export function newTry(now: number, base64: Base64): Try {
+  return { verifier: random(48, base64), state: random(24, base64), at: now };
 }
 
 /** The page's address. What it is told is after the `#`, which a browser sends to no server. */
-export async function pageOf(platform: string, one: Try, vault: string, folders: string[]) {
+export async function pageOf(platform: string, one: Try, vault: string, folders: string[], base64: Base64) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(one.verifier));
-  const asked = [["challenge", base64url(new Uint8Array(digest))], ["state", one.state], ["name", vault], ...folders.map((folder) => ["folder", folder])];
+  const asked = [["challenge", urlSafe(base64(digest))], ["state", one.state], ["name", vault], ...folders.map((folder) => ["folder", folder])];
 
   return `${platform.trim().replace(/\/+$/, "")}/link/obsidian#${asked.map(([key, value]) => `${key}=${encodeURIComponent(value!)}`).join("&")}`;
 }

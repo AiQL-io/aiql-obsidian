@@ -1,4 +1,4 @@
-import { getLinkpath, Notice, Plugin, requestUrl, TFile, TFolder } from "obsidian";
+import { arrayBufferToBase64, getLinkpath, Notice, Plugin, requestUrl, TFile, TFolder } from "obsidian";
 
 import { api, type Api, type Request } from "./api";
 import { codeOf, excluded, giveUp, newTry, pageOf, PROTOCOL, swap, type Try } from "./link";
@@ -12,6 +12,8 @@ const request: Request = async ({ url, method, headers, body }) => {
 
   return { status: answer.status, headers: answer.headers, text: answer.text };
 };
+
+const TRY = "aiql-connect";
 
 const problem = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -35,9 +37,9 @@ export default class AiqlPlugin extends Plugin {
     this.bar = this.addStatusBarItem();
     this.tab = new AiqlSettingTab(this.app, this);
     this.addSettingTab(this.tab);
-    this.addCommand({ id: "connect", name: "Connect to AiQL", checkCallback: (checking) => (this.settings.key ? false : checking || (void this.connect(), true)) });
+    this.addCommand({ id: "connect", name: "Connect this vault", checkCallback: (checking) => (this.settings.key ? false : checking || (void this.connect(), true)) });
     this.registerObsidianProtocolHandler(PROTOCOL, (params) => void this.connected(params));
-    this.addCommand({ id: "compare", name: "Compare with AiQL now", callback: () => void this.restart() });
+    this.addCommand({ id: "compare", name: "Compare notes now", callback: () => void this.restart() });
     // Before this Obsidian is still finding the notes, and each would look new
     this.app.workspace.onLayoutReady(() => {
       this.registerEvent(this.app.metadataCache.on("changed", (file) => this.sync?.touch(file.path)));
@@ -80,7 +82,7 @@ export default class AiqlPlugin extends Plugin {
 
   /** Opens the page in the browser, which comes back to `connected`. */
   async connect() {
-    const one = newTry(Date.now());
+    const one = newTry(Date.now(), arrayBufferToBase64);
     const folders = this.app.vault
       .getRoot()
       .children.filter((child): child is TFolder => child instanceof TFolder)
@@ -88,7 +90,7 @@ export default class AiqlPlugin extends Plugin {
       .sort((a, b) => a.localeCompare(b));
 
     this.keepTry(one);
-    window.open(await pageOf(this.settings.platform, one, this.app.vault.getName(), folders));
+    window.open(await pageOf(this.settings.platform, one, this.app.vault.getName(), folders, arrayBufferToBase64));
   }
 
   /** Back from the browser, or opened from AiQL to connect. */
@@ -143,25 +145,16 @@ export default class AiqlPlugin extends Plugin {
 
     setting?.open();
     setting?.openTabById(this.manifest.id);
-    this.tab?.display();
+    this.tab?.update();
   }
 
   // On this device only, never in the vault: a synced vault would carry the secret along
-  private get tryKey() {
-    return `aiql-connect:${(this.app as unknown as { appId?: string }).appId ?? this.app.vault.getName()}`;
-  }
-
   private keepTry(one: Try | null) {
-    if (one) window.localStorage.setItem(this.tryKey, JSON.stringify(one));
-    else window.localStorage.removeItem(this.tryKey);
+    this.app.saveLocalStorage(TRY, one);
   }
 
-  private keptTry(): Try | null {
-    try {
-      return JSON.parse(window.localStorage.getItem(this.tryKey) ?? "null") as Try | null;
-    } catch {
-      return null;
-    }
+  private keptTry() {
+    return this.app.loadLocalStorage(TRY) as Try | null;
   }
 
   async confirm() {
