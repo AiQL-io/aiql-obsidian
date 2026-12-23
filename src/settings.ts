@@ -135,7 +135,7 @@ export class AiqlSettingTab extends PluginSettingTab {
           render: (setting) => {
             setting.addButton((button) =>
               button
-                .setButtonText("Connect")
+                .setButtonText("Connect to AiQL")
                 .setCta()
                 .onClick(() => void this.plugin.connect()),
             );

@@ -34,9 +34,9 @@ export async function pageOf(platform: string, one: Try, vault: string, folders:
 
 /** What the browser came back with: the code of this very try, or why there is none. */
 export function codeOf(params: Record<string, string>, one: Try | null, now: number): { code: string } | { error: string } {
-  if (!one || params.state !== one.state) return { error: "That didn’t come from this vault’s last try to connect. Press Connect again." };
+  if (!one || params.state !== one.state) return { error: "That didn’t come from this vault’s last try to connect. Press Connect to AiQL again." };
   if (params.error) return { error: "Not connected: you cancelled" };
-  if (!params.code || now - one.at > TRY_MS) return { error: "This took too long. Press Connect again." };
+  if (!params.code || now - one.at > TRY_MS) return { error: "This took too long. Press Connect to AiQL again." };
 
   return { code: params.code };
 }
